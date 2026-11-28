@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>IRON STREET — 3D Fighting</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@600;700;800&display=swap');
+:root{--lime:#d7ff36;--orange:#ff4a21;--ink:#08090a}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;font-family:'Barlow Condensed',Impact,sans-serif;color:white;user-select:none}canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:3}.topbar{position:absolute;top:max(18px,env(safe-area-inset-top));left:3.5%;right:3.5%;display:flex;align-items:flex-start;gap:16px}.fighter{flex:1}.fighter.right{text-align:right}.name{height:31px;font-weight:800;font-size:21px;letter-spacing:3px;text-transform:uppercase;text-shadow:2px 2px 0 #000}.health-wrap{height:28px;background:rgba(4,5,6,.82);border:2px solid #b9bec0;transform:skewX(-10deg);box-shadow:0 4px 12px #000}.right .health-wrap{transform:skewX(10deg)}.health{height:100%;width:100%;background:linear-gradient(90deg,#ff311e,#ffca28 52%,#dfff34);transition:width .25s}.right .health{margin-left:auto;background:linear-gradient(90deg,#dfff34,#ffca28 48%,#ff311e)}
+#timer{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-family:'Black Ops One';font-size:45px;color:#eaff45;text-align:center;text-shadow:4px 4px 0 #111,-2px -2px 0 #111}.round{position:absolute;top:56px;left:50%;transform:translateX(-50%);font-size:13px;letter-spacing:5px;color:#ccc}
+#combo{position:absolute;left:5%;top:150px;font-size:26px;font-weight:800;color:var(--lime);text-shadow:3px 3px 0 #111;opacity:0}#combo.show{animation:pop .9s}.rightcombo{left:auto;right:5%;text-align:right}
+@keyframes pop{0%{transform:scale(.6);opacity:0}20%{opacity:1;transform:scale(1)}100%{opacity:0}}
+#announcement{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%) skewX(-7deg);font-family:'Black Ops One';font-size:min(9vw,88px);text-align:center;text-transform:uppercase;text-shadow:7px 7px 0 #111,0 0 30px #d7ff36;opacity:0}
+#announcement.show{animation:announce 1.3s}.subannounce{display:block;font-family:'Barlow Condensed';font-size:18px;letter-spacing:8px;color:#ddd;margin-top:-5px}@keyframes announce{0%{opacity:0;transform:translate(-50%,-50%) skewX(-7deg) scale(2)}15%,70%{opacity:1;transform:translate(-50%,-50%) skewX(-7deg) scale(1)}100%{opacity:0}}
+#menu{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 65% 40%,rgba(40,45,39,.1),rgba(2,3,4,.82)),linear-gradient(90deg,rgba(3,4,5,.96) 0 42%,rgba(3,4,5,.12) 70%)}.menu-inner{position:absolute;left:7%;bottom:12%;max-width:530px}.logo{font-family:'Black Ops One';font-size:clamp(48px,8vw,94px);line-height:.78;text-transform:uppercase;text-shadow:5px 5px 0 #1d2420}.logo span{color:var(--lime);display:block}.tag{font-size:18px;letter-spacing:9px;color:#dce0d7;margin:18px 0 28px}.btn{pointer-events:auto;border:0;background:var(--lime);color:#111;font-family:'Barlow Condensed';font-weight:800;font-size:20px;letter-spacing:3px;padding:15px 34px;transform:skewX(-8deg);cursor:pointer;box-shadow:7px 7px 0 #6c7e1d}.btn:active{transform:skewX(-8deg) translate(4px,4px);box-shadow:3px 3px 0 #6c7e1d}.controls{margin-top:24px;color:#aeb2ac;font-size:14px;letter-spacing:1px}.controls b{color:#fff}
+#touch{display:none;position:absolute;z-index:5;inset:0;pointer-events:none}.touch-left,.touch-right{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));pointer-events:auto}.touch-left{left:16px;display:grid;grid-template-columns:54px 54px 54px;gap:5px}.touch-right{right:16px;width:174px;height:126px}.pad-btn{width:54px;height:54px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(10,12,12,.58);color:white;font:800 18px 'Barlow Condensed';pointer-events:auto}.pad-btn.attack{position:absolute;width:62px;height:62px;background:rgba(215,255,54,.8);color:#111}.pad-btn#a{right:58px;bottom:5px}.pad-btn#b{right:0;bottom:55px}.pad-btn#block{right:0;bottom:0}.pad-btn.up{grid-column:2}.pad-btn.left{grid-row:2}.pad-btn.down{grid-column:2;grid-row:2}.pad-btn.right{grid-column:3;grid-row:2}
+@media(max-width:760px),(pointer:coarse){#touch{display:block}.topbar{top:10px;left:12px;right:12px}.name{font-size:13px;height:21px}.health-wrap{height:18px}.topbar{gap:8px}#timer{font-size:30px}.round{top:39px}.controls{display:none}.menu-inner{left:8%;bottom:16%}.tag{letter-spacing:5px}.logo{font-size:58px}}
+</style>
+</head>
+<body>
+<div id="hud"><div class="topbar"><div class="fighter"><div class="name">Rex Viper</div><div class="health-wrap"><div id="pHealth" class="health"></div></div></div><div id="timer">60</div><div class="fighter right"><div class="name">Kira Fang</div><div class="health-wrap"><div id="eHealth" class="health"></div></div></div></div><div class="round">ROUND 1</div><div id="combo">HIT 2</div><div id="ecombo" class="rightcombo" style="position:absolute;top:150px"></div><div id="announcement"></div></div>
+<div id="menu"><div class="menu-inner"><div class="logo">Iron <span>Street</span></div><div class="tag">NO RULES · NO MERCY</div><button id="start" class="btn">ENTER THE ARENA</button><div class="controls"><b>MOVE</b> WASD / ARROWS &nbsp;&nbsp; <b>ATTACK</b> J &nbsp;&nbsp; <b>KICK</b> K &nbsp;&nbsp; <b>BLOCK</b> L &nbsp;&nbsp; <b>PAUSE</b> ESC</div></div></div>
+<div id="touch"><div class="touch-left"><button class="pad-btn up" data-key="w">▲</button><button class="pad-btn left" data-key="a">◀</button><button class="pad-btn down" data-key="s">▼</button><button class="pad-btn right" data-key="d">▶</button></div><div class="touch-right"><button id="a" class="pad-btn attack" data-key="j">PUNCH</button><button id="b" class="pad-btn attack" data-key="k">KICK</button><button id="block" class="pad-btn" data-key="l">BLOCK</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x171b1a); scene.fog=new THREE.Fog(0x171b1a,18,38);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100); camera.position.set(0,5.2,13); camera.lookAt(0,2,0);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbec9ba,0x20231d,2));const sun=new THREE.DirectionalLight(0xffe0ad,3.2);sun.position.set(-8,13,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;scene.add(sun);
+
+const mat=(c,rough=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:.05});
+// arena
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,28),mat(0x292e2b));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+for(let i=-12;i<=12;i+=3){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(i,-.01,-12),new THREE.Vector3(i,-.01,12)]),new THREE.LineBasicMaterial({color:0x414740,transparent:true,opacity:.35}));scene.add(l)}
+for(let i=-9;i<=9;i+=3){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-18,-.01,i),new THREE.Vector3(18,-.01,i)]),new THREE.LineBasicMaterial({color:0x414740,transparent:true,opacity:.35}));scene.add(l)}
+// buildings and props
+for(let side of [-1,1]){for(let z=-12;z<=12;z+=6){const h=5+Math.random()*5,b=new THREE.Mesh(new THREE.BoxGeometry(4,h,5),mat(side<0?0x202724:0x252923));b.position.set(side*13,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);for(let y=2;y<h;y+=2.2){const ww=new THREE.Mesh(new THREE.BoxGeometry(.08,1,.9),mat(0xbfd7b1,.3));ww.position.set(side*10.98,y,z);scene.add(ww)}}}
+for(let x=-8;x<=8;x+=4){const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.55,.65,.55,10),mat(0x7a3d22));barrel.position.set(x,.28,-8);barrel.castShadow=true;scene.add(barrel)}
+// neon signs
+for(let x of [-10,10]){const sign=new THREE.Mesh(new THREE.BoxGeometry(3.8,.8,.12),mat(x<0?0x2ad5c8:0xff3d19,.3));sign.position.set(x,4,-11.8);scene.add(sign);const glow=new THREE.PointLight(x<0?0x25c7bb:0xff3a20,4,8);glow.position.copy(sign.position);scene.add(glow)}
+
+function fighter(color,skin,opponent=false){const g=new THREE.Group();const dark=new THREE.MeshStandardMaterial({color,roughness:.55});const skinMat=mat(skin,.7);
+const hips=new THREE.Mesh(new THREE.BoxGeometry(1.35,.8,.75),dark);hips.position.y=2.15;hips.castShadow=true;g.add(hips);
+const torso=new THREE.Mesh(new THREE.BoxGeometry(1.55,1.85,.9),dark);torso.position.y=3.35;torso.castShadow=true;g.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.55,14,10),skinMat);head.position.y=4.72;head.castShadow=true;g.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.57,12,7,0,Math.PI*2,0,Math.PI*.48),mat(opponent?0x151515:0x351a0e));hair.position.y=4.82;g.add(hair);
+const limbs=[];for(let side of [-1,1]){const arm=new THREE.Group();const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),dark);shoulder.position.set(side*.88,3.9,0);arm.add(shoulder);const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.7,4,8),skinMat);fore.position.set(side*.98,3.28,.05);fore.rotation.z=side*-.12;fore.castShadow=true;arm.add(fore);g.add(arm);limbs.push(arm);const leg=new THREE.Group();const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.85,4,8),dark);thigh.position.set(side*.42,1.35,0);thigh.rotation.z=side*-.08;leg.add(thigh);const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.75,4,8),skinMat);shin.position.set(side*.48,.48,.05);leg.add(shin);g.add(leg);limbs.push(leg)}g.userData={limbs};g.scale.setScalar(.82);return g}
+const p=fighter(0x39434a,0x9a5f40,false);p.position.set(-3,0,0);scene.add(p);const e=fighter(0x9b1e24,0xc98866,true);e.position.set(3,0,0);scene.add(e);
+
+let keys={},playing=false,paused=false,round=1,pHealth=100,eHealth=100,time=60,last=performance.now(),hitCombo=0,enemyCombo=0,attackCd=0;
+addEventListener('keydown',ev=>{keys[ev.key.toLowerCase()]=true;if(ev.key==='Escape'&&playing)paused=!paused});addEventListener('keyup',ev=>keys[ev.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',ev=>{ev.prevent;keys[k]=true});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointercancel',()=>keys[k]=false)});
+start.onclick=()=>{document.getElementById('menu').style.display='none';playing=true;paused=false;announce('FIGHT','ROUND 1')};
+function announce(main,sub=''){const a=document.getElementById('announcement');a.innerHTML=main+(sub?'<span class="subannounce">'+sub+'</span>':'');a.className='show';setTimeout(()=>a.className='',1300)}
+function hurt(target,amount,comboEl){if(target==='p'){pHealth=Math.max(0,pHealth-amount);document.getElementById('pHealth').style.width=pHealth+'%';enemyCombo++;showCombo(comboEl,enemyCombo)}else{eHealth=Math.max(0,eHealth-amount);document.getElementById('eHealth').style.width=eHealth+'%';hitCombo++;showCombo(comboEl,hitCombo)}}
+function showCombo(el,n){el=document.getElementById(el);el.textContent='HIT '+n;el.className=(el.id==='ecombo'?'rightcombo ':'')+'show';setTimeout(()=>el.className=el.id==='ecombo'?'rightcombo':'',900)}
+let punchAnim=0,kickAnim=0,enemyPunch=0,enemyKick=0;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.035);last=now;if(playing&&!paused){time-=dt;if(time<0)time=0;document.getElementById('timer').textContent=Math.ceil(time);attackCd-=dt;
+const move=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0);p.position.x+=move*4*dt;p.position.x=Math.max(-7,Math.min(7,p.position.x));if(keys.w||keys.arrowup)p.position.z-=3*dt;if(keys.s||keys.arrowdown)p.position.z+=3*dt;p.position.z=Math.max(-5,Math.min(5,p.position.z));
+// face opponent
+p.rotation.y=e.position.x>p.position.x?Math.PI/2:-Math.PI/2;e.rotation.y=p.position.x>e.position.x?Math.PI/2:-Math.PI/2;
+if((keys.j||keys.k)&&attackCd<=0){const dist=Math.abs(p.position.x-e.position.x);const kick=!!keys.k;if(kick)kickAnim=.32;else punchAnim=.25;if(dist<2.1&&!keys.l){hurt('e',(kick?9:7)+(hitCombo>2?1:0),'combo')}attackCd=.32}
+// enemy AI
+const dist=e.position.x-p.position.x;const absDist=Math.abs(dist);if(absDist>1.8)e.position.x-=Math.sign(dist)*1.35*dt;else if(absDist<1.25)e.position.x-=Math.sign(dist)*.5*dt;if(Math.random()<.012&&!keys.l&&absDist<2.2){if(Math.random()<.55)enemyPunch=.25;else enemyKick=.32;hurt('p',Math.random()<.5?6:8,'ecombo')} 
+// simple procedural movement
+p.position.y=Math.sin(now*.012)*.025;e.position.y=Math.sin(now*.011+.8)*.025;
+if(punchAnim>0){punchAnim-=dt;p.userData.limbs[0].rotation.x=-.9}else p.userData.limbs[0].rotation.x=0;if(kickAnim>0){kickAnim-=dt;p.userData.limbs[3].rotation.x=-.9}else p.userData.limbs[3].rotation.x=0;
+if(enemyPunch>0){enemyPunch-=dt;e.userData.limbs[1].rotation.x=.9}else e.userData.limbs[1].rotation.x=0;if(enemyKick>0){enemyKick-=dt;e.userData.limbs[3].rotation.x=.9}else e.userData.limbs[3].rotation.x=0;
+if(pHealth<=0||eHealth<=0||time<=0){playing=false;const win=pHealth>eHealth?'Rex Wins':'Kira Wins';announce(win,'MATCH OVER');setTimeout(()=>{pHealth=eHealth=100;time=60;document.getElementById('pHealth').style.width='100%';document.getElementById('eHealth').style.width='100%';p.position.set(-3,0,0);e.position.set(3,0,0);playing=true;announce('FIGHT','ROUND 2')},3200)}}
+// camera subtle follow
+const targetX=(p.position.x+e.position.x)/2;camera.position.x+=(targetX-camera.position.x)*dt*2;camera.lookAt(targetX,2,0);renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
